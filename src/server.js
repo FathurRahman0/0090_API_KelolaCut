@@ -1,28 +1,26 @@
-import dotenv from "dotenv";
-import app from "./app.js";
-import sequelize from "./config/database.js";
-import User from "./models/User.js";
 
-dotenv.config();
+require("dotenv").config();
+
+const app = require("./app");
+const { connectDB } = require("./models");
 
 const PORT = process.env.PORT || 3000;
 
 const startServer = async () => {
     try {
-        await sequelize.authenticate();
+        await connectDB();
 
-        console.log("Database connected successfully!");
-
-        const totalUsers = await User.count();
-
-        console.log(`User model connected! Total users: ${totalUsers}`);
-
-        app.listen(PORT, () => {
-            console.log(`KelolaCut API running on port ${PORT}`);
-        });
+        if (!process.env.VERCEL) {
+            app.listen(PORT, () => {
+                console.log(`KelolaCut API running on port ${PORT}`);
+            });
+        }
     } catch (error) {
-        console.error("Unable to connect to database:", error.message);
+        console.error("Server gagal dijalankan karena database tidak tersedia.");
+        process.exit(1);
     }
 };
 
 startServer();
+
+module.exports = app;
