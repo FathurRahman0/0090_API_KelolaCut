@@ -1,27 +1,27 @@
+const jwt = require("jsonwebtoken");
 
-import jwt from "jsonwebtoken";
-
-export const generateAccessToken = (user) => {
+const generateAccessToken = (user) => {
     return jwt.sign(
-        {
-            id_user: user.id_user,
-            email: user.email
-        },
+        { id_user: user.id_user, email: user.email },
         process.env.JWT_ACCESS_SECRET,
-        {
-            expiresIn: process.env.JWT_ACCESS_EXPIRES || "15m"
-        }
+        { expiresIn: process.env.JWT_ACCESS_EXPIRES || "15m" }
     );
 };
 
-export const generateRefreshToken = (user) => {
+const generateRefreshToken = (user) => {
     return jwt.sign(
-        {
-            id_user: user.id_user
-        },
+        { id_user: user.id_user },
         process.env.JWT_REFRESH_SECRET,
-        {
-            expiresIn: process.env.JWT_REFRESH_EXPIRES || "7d"
-        }
+        { expiresIn: process.env.JWT_REFRESH_EXPIRES || "7d" }
     );
+};
+
+const verifyAccessToken = (token) => jwt.verify(token, process.env.JWT_ACCESS_SECRET);
+const verifyRefreshToken = (token) => jwt.verify(token, process.env.JWT_REFRESH_SECRET);
+
+module.exports = {
+    generateAccessToken,
+    generateRefreshToken,
+    verifyAccessToken,
+    verifyRefreshToken
 };
